@@ -8,6 +8,7 @@ import type { EditorPhotos } from "../types/photo";
 import FramePreview from "./FramePreview";
 
 import { clampPhotoOffset } from "../utils/photo-transform";
+import { createFramePng } from "../utils/export-frame";
 
 type PhotoSources = Partial<Record<number, string>>;
 
@@ -20,6 +21,12 @@ const MAX_SCALE = 3;
 export default function FrameEditor() {
   const [photos, setPhotos] = useState<EditorPhotos>({});
   const [error, setError] = useState("");
+  const [isExporting, setIsExporting] = useState(false);
+  const [exportMessage, setExportMessage] = useState("");
+
+  const canExport = DEFAULT_FRAME.slots.every((slot) =>
+    Boolean(photos[slot.id]),
+  );
 
   // 사진 주소의 생성·해제를 관리합니다.
   const photoUrlsRef = useRef<PhotoSources>({});
@@ -157,9 +164,50 @@ export default function FrameEditor() {
     });
   }
 
+  async function handleDownload() {
+    if (isExporting || !canExport) return;
+
+    setIsExporting(true);
+    setError("");
+    setExportMessage("");
+
+    try {
+      const blob = await createFramePng(DEFAULT_FRAME, photos);
+      const downloadUrl = URL.createObjectURL(blob);
+      const link = document.createElement("a");
+
+      try {
+        link.href = downloadUrl;
+        link.download = "frame-market.png";
+
+        document.body.appendChild(link);
+        link.click();
+
+        setExportMessage("PNG 다운로드를 요청했습니다.");
+      } finally {
+        link.remove();
+
+        window.setTimeout(() => {
+          URL.revokeObjectURL(downloadUrl);
+        }, 60_000);
+      }
+    } catch (error) {
+      setError(
+        error instanceof Error
+          ? error.message
+          : "이미지를 저장하지 못했습니다. 다시 시도해주세요.",
+      );
+    } finally {
+      setIsExporting(false);
+    }
+  }
+
   return (
     <div className="grid gap-8 lg:grid-cols-[280px_1fr]">
-      <div>
+      <fieldset
+        disabled={isExporting}
+        className="min-w-0 border-0 p-0 disabled:opacity-60"
+      >
         <h3 className="text-lg font-semibold">사진 선택</h3>
 
         <p className="mt-2 text-sm leading-6 text-gray-600">
@@ -258,14 +306,37 @@ export default function FrameEditor() {
           선택한 사진은 서버로 전송되지 않습니다. 페이지를 새로고침하면
           초기화됩니다.
         </p>
-      </div>
+      </fieldset>
 
       <div className="rounded-xl bg-gray-100 px-6 py-10">
-        <FramePreview
-          photos={photos}
-          onPhotoError={handlePhotoError}
-          onPhotoMove={handlePhotoMove}
-        />
+        <div inert={isExporting}>
+          <FramePreview
+            photos={photos}
+            onPhotoError={handlePhotoError}
+            onPhotoMove={handlePhotoMove}
+          />
+        </div>
+
+        <div className="mt-8 flex flex-col items-center gap-3">
+          <button
+            type="button"
+            onClick={handleDownload}
+            disabled={!canExport || isExporting}
+            className="rounded-xl bg-gray-900 px-6 py-3 font-medium text-white disabled:cursor-not-allowed disabled:opacity-40"
+          >
+            {isExporting ? "이미지 만드는 중..." : "PNG 다운로드"}
+          </button>
+
+          {!canExport && (
+            <p className="text-sm text-gray-600">
+              사진 네 장을 모두 선택해주세요.
+            </p>
+          )}
+
+          <p role="status" className="min-h-6 text-sm text-gray-600">
+            {exportMessage}
+          </p>
+        </div>
       </div>
     </div>
   );
