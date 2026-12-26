@@ -1,23 +1,24 @@
-import Image from "next/image";
+import DraggablePhoto from "./DraggablePhoto";
 
 import { DEFAULT_FRAME } from "../constants/frame";
+import type { EditorPhotos } from "../types/photo";
 
 interface FramePreviewProps {
-  photos?: Partial<Record<number, string>>;
+  photos?: EditorPhotos;
   onPhotoError?: (slotId: number) => void;
+  onPhotoMove: (slotId: number, offsetX: number, offsetY: number) => void;
 }
 
 export default function FramePreview({
   photos = {},
   onPhotoError,
+  onPhotoMove,
 }: FramePreviewProps) {
   const frame = DEFAULT_FRAME;
 
   return (
     <div className="flex flex-col items-center gap-4">
       <div
-        role="img"
-        aria-label="사진 네 장을 세로로 배치하는 프레임 미리보기"
         className="relative w-full max-w-64 overflow-hidden rounded-sm shadow-lg"
         style={{
           aspectRatio: `${frame.width} / ${frame.height}`,
@@ -25,7 +26,7 @@ export default function FramePreview({
         }}
       >
         {frame.slots.map((slot) => {
-          const photoUrl = photos[slot.id];
+          const photo = photos[slot.id];
 
           return (
             <div
@@ -38,15 +39,13 @@ export default function FramePreview({
                 height: `${(slot.height / frame.height) * 100}%`,
               }}
             >
-              {photoUrl ? (
-                <Image
-                  src={photoUrl}
-                  alt={`${slot.id}번째 사진`}
-                  fill
-                  unoptimized
-                  sizes="256px"
-                  className="object-cover"
-                  onError={() => onPhotoError?.(slot.id)}
+              {photo ? (
+                <DraggablePhoto
+                  key={photo.src}
+                  slotId={slot.id}
+                  photo={photo}
+                  onMove={onPhotoMove}
+                  onError={onPhotoError}
                 />
               ) : (
                 <>

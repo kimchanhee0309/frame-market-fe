@@ -4,19 +4,24 @@ import { useEffect, useRef, useState } from "react";
 import type { ChangeEvent } from "react";
 
 import { DEFAULT_FRAME } from "../constants/frame";
+import type { EditorPhotos } from "../types/photo";
 import FramePreview from "./FramePreview";
+
+import { clampPhotoOffset } from "../utils/photo-transform";
 
 type PhotoSources = Partial<Record<number, string>>;
 
 const MAX_FILE_SIZE = 10 * 1024 * 1024;
-
 const ALLOWED_FILE_TYPES = ["image/jpeg", "image/png", "image/webp"];
 
+const MIN_SCALE = 1;
+const MAX_SCALE = 3;
+
 export default function FrameEditor() {
-  const [photos, setPhotos] = useState<PhotoSources>({});
+  const [photos, setPhotos] = useState<EditorPhotos>({});
   const [error, setError] = useState("");
 
-  // 생성한 사진 주소를 보관하고, 교체 및 삭제 시 해제
+  // 사진 주소의 생성·해제를 관리합니다.
   const photoUrlsRef = useRef<PhotoSources>({});
 
   useEffect(() => {
@@ -24,7 +29,9 @@ export default function FrameEditor() {
 
     return () => {
       Object.values(photoUrls).forEach((url) => {
-        if (url) URL.revokeObjectURL(url);
+        if (url) {
+          URL.revokeObjectURL(url);
+        }
       });
     };
   }, []);
@@ -33,7 +40,13 @@ export default function FrameEditor() {
     const previousUrl = photoUrlsRef.current[slotId];
 
     delete photoUrlsRef.current[slotId];
-    setPhotos({ ...photoUrlsRef.current });
+
+    setPhotos((previous) => {
+      const nextPhotos = { ...previous };
+      delete nextPhotos[slotId];
+
+      return nextPhotos;
+    });
 
     if (previousUrl) {
       URL.revokeObjectURL(previousUrl);
@@ -46,6 +59,7 @@ export default function FrameEditor() {
   ) {
     const file = event.currentTarget.files?.[0];
 
+    // 같은 파일을 다시 선택할 수 있도록 입력값을 비웁니다.
     event.currentTarget.value = "";
 
     if (!file) return;
@@ -66,7 +80,17 @@ export default function FrameEditor() {
     const nextUrl = URL.createObjectURL(file);
 
     photoUrlsRef.current[slotId] = nextUrl;
-    setPhotos({ ...photoUrlsRef.current });
+
+    // 사진 교체 시 확대율과 위치도 초기화합니다.
+    setPhotos((previous) => ({
+      ...previous,
+      [slotId]: {
+        src: nextUrl,
+        scale: 1,
+        offsetX: 0,
+        offsetY: 0,
+      },
+    }));
 
     if (previousUrl) {
       URL.revokeObjectURL(previousUrl);
@@ -76,6 +100,61 @@ export default function FrameEditor() {
   function handlePhotoError(slotId: number) {
     removePhoto(slotId);
     setError(`${slotId}번째 사진을 읽지 못했습니다. 다른 사진을 선택해주세요.`);
+  }
+
+  function handleScaleChange(slotId: number, scale: number) {
+    setPhotos((previous) => {
+      const photo = previous[slotId];
+
+      if (!photo) return previous;
+
+      const nextScale = Math.min(MAX_SCALE, Math.max(MIN_SCALE, scale));
+
+      return {
+        ...previous,
+        [slotId]: {
+          ...photo,
+          scale: nextScale,
+          offsetX: clampPhotoOffset(photo.offsetX, nextScale),
+          offsetY: clampPhotoOffset(photo.offsetY, nextScale),
+        },
+      };
+    });
+  }
+
+  function resetPhotoTransform(slotId: number) {
+    setPhotos((previous) => {
+      const photo = previous[slotId];
+
+      if (!photo) return previous;
+
+      return {
+        ...previous,
+        [slotId]: {
+          ...photo,
+          scale: 1,
+          offsetX: 0,
+          offsetY: 0,
+        },
+      };
+    });
+  }
+
+  function handlePhotoMove(slotId: number, offsetX: number, offsetY: number) {
+    setPhotos((previous) => {
+      const photo = previous[slotId];
+
+      if (!photo) return previous;
+
+      return {
+        ...previous,
+        [slotId]: {
+          ...photo,
+          offsetX: clampPhotoOffset(offsetX, photo.scale),
+          offsetY: clampPhotoOffset(offsetY, photo.scale),
+        },
+      };
+    });
   }
 
   return (
@@ -88,40 +167,85 @@ export default function FrameEditor() {
         </p>
 
         <div className="mt-5 space-y-4">
-          {DEFAULT_FRAME.slots.map((slot) => (
-            <div
-              key={slot.id}
-              className="rounded-xl border border-gray-200 p-4"
-            >
-              <label
-                htmlFor={`photo-${slot.id}`}
-                className="mb-3 block font-medium"
+          {DEFAULT_FRAME.slots.map((slot) => {
+            const photo = photos[slot.id];
+
+            return (
+              <div
+                key={slot.id}
+                className="rounded-xl border border-gray-200 p-4"
               >
-                사진 {slot.id}
-              </label>
-
-              <input
-                id={`photo-${slot.id}`}
-                type="file"
-                accept="image/jpeg,image/png,image/webp"
-                onChange={(event) => handlePhotoChange(event, slot.id)}
-                className="block w-full text-sm file:mr-3 file:cursor-pointer file:rounded-lg file:border-0 file:bg-gray-100 file:px-3 file:py-2 file:font-medium"
-              />
-
-              {photos[slot.id] && (
-                <button
-                  type="button"
-                  onClick={() => {
-                    removePhoto(slot.id);
-                    setError("");
-                  }}
-                  className="mt-3 text-sm text-red-600 underline"
+                <label
+                  htmlFor={`photo-${slot.id}`}
+                  className="mb-3 block font-medium"
                 >
-                  사진 {slot.id} 삭제
-                </button>
-              )}
-            </div>
-          ))}
+                  사진 {slot.id}
+                </label>
+
+                <input
+                  id={`photo-${slot.id}`}
+                  type="file"
+                  accept="image/jpeg,image/png,image/webp"
+                  onChange={(event) => handlePhotoChange(event, slot.id)}
+                  className="block w-full text-sm file:mr-3 file:cursor-pointer file:rounded-lg file:border-0 file:bg-gray-100 file:px-3 file:py-2 file:font-medium"
+                />
+
+                {photo && (
+                  <div className="mt-4 space-y-3">
+                    <div className="flex items-center justify-between">
+                      <label
+                        htmlFor={`scale-${slot.id}`}
+                        className="text-sm font-medium"
+                      >
+                        사진 {slot.id} 확대
+                      </label>
+
+                      <span className="text-sm tabular-nums text-gray-600">
+                        {Math.round(photo.scale * 100)}%
+                      </span>
+                    </div>
+
+                    <input
+                      id={`scale-${slot.id}`}
+                      type="range"
+                      min={MIN_SCALE}
+                      max={MAX_SCALE}
+                      step={0.05}
+                      value={photo.scale}
+                      onChange={(event) =>
+                        handleScaleChange(
+                          slot.id,
+                          Number(event.currentTarget.value),
+                        )
+                      }
+                      className="block w-full accent-gray-900"
+                    />
+
+                    <div className="flex items-center gap-4">
+                      <button
+                        type="button"
+                        onClick={() => resetPhotoTransform(slot.id)}
+                        className="text-sm text-gray-700 underline"
+                      >
+                        구도 초기화
+                      </button>
+
+                      <button
+                        type="button"
+                        onClick={() => {
+                          removePhoto(slot.id);
+                          setError("");
+                        }}
+                        className="text-sm text-red-600 underline"
+                      >
+                        사진 삭제
+                      </button>
+                    </div>
+                  </div>
+                )}
+              </div>
+            );
+          })}
         </div>
 
         {error && (
@@ -137,7 +261,11 @@ export default function FrameEditor() {
       </div>
 
       <div className="rounded-xl bg-gray-100 px-6 py-10">
-        <FramePreview photos={photos} onPhotoError={handlePhotoError} />
+        <FramePreview
+          photos={photos}
+          onPhotoError={handlePhotoError}
+          onPhotoMove={handlePhotoMove}
+        />
       </div>
     </div>
   );
