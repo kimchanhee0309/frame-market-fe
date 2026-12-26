@@ -1,6 +1,6 @@
 import DraggablePhoto from "./DraggablePhoto";
 
-import { DEFAULT_FRAME } from "../constants/frame";
+import { DEFAULT_FRAME, FRAME_LABEL } from "../constants/frame";
 import type { EditorPhotos } from "../types/photo";
 
 interface FramePreviewProps {
@@ -58,17 +58,23 @@ export default function FramePreview({
           );
         })}
 
-        <div
-          className="absolute inset-x-0 flex items-center justify-center"
-          style={{
-            top: `${(3200 / frame.height) * 100}%`,
-            height: `${(400 / frame.height) * 100}%`,
-          }}
+        <svg
+          aria-hidden="true"
+          viewBox={`0 0 ${frame.width} ${frame.height}`}
+          className="pointer-events-none absolute inset-0 h-full w-full"
         >
-          <span className="text-sm font-bold tracking-widest">
-            FRAME MARKET
-          </span>
-        </div>
+          <text
+            x={FRAME_LABEL.x}
+            y={FRAME_LABEL.y}
+            textAnchor="middle"
+            fontFamily={FRAME_LABEL.fontFamily}
+            fontSize={FRAME_LABEL.fontSize}
+            fontWeight={FRAME_LABEL.fontWeight}
+            fill={FRAME_LABEL.color}
+          >
+            {FRAME_LABEL.text}
+          </text>
+        </svg>
       </div>
 
       <p className="text-sm text-gray-500">
