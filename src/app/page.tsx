@@ -1,4 +1,4 @@
-import FrameEditor from "@/features/frame-editor/components/FrameEditor";
+import FrameEditor from "@/features/frame-editor/views/FrameEditor";
 
 export default function HomePage() {
   return (

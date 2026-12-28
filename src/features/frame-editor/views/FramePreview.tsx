@@ -1,7 +1,7 @@
 import DraggablePhoto from "./DraggablePhoto";
 
-import { DEFAULT_FRAME, FRAME_LABEL } from "../constants/frame";
-import type { EditorPhotos } from "../types/photo";
+import { DEFAULT_FRAME, FRAME_LABEL } from "../models/frame";
+import type { EditorPhotos } from "../models/photo";
 
 interface FramePreviewProps {
   photos?: EditorPhotos;

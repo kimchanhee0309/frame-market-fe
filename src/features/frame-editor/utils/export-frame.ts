@@ -1,7 +1,7 @@
-import { FRAME_LABEL } from "../constants/frame";
-import type { FrameDefinition, PhotoSlot } from "../constants/frame";
-import type { EditorPhoto, EditorPhotos } from "../types/photo";
-import { clampPhotoOffset } from "./photo-transform";
+import { FRAME_LABEL } from "../models/frame";
+import type { FrameDefinition, PhotoSlot } from "../models/frame";
+import type { EditorPhoto, EditorPhotos } from "../models/photo";
+import { clampPhotoOffset } from "../models/photo-transform";
 
 async function loadImage(src: string): Promise<HTMLImageElement> {
   const image = new Image();
