@@ -24,3 +24,13 @@ export const DEFAULT_FRAME: FrameDefinition = {
     { id: 4, x: 100, y: 2500, width: 1000, height: 700 },
   ],
 };
+
+export const FRAME_LABEL = {
+  text: "FRAME MARKET",
+  x: 600,
+  y: 3420,
+  fontSize: 64,
+  fontFamily: "Arial",
+  fontWeight: 700,
+  color: "#191f28",
+} as const;
