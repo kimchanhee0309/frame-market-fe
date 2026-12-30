@@ -4,7 +4,7 @@ const email = z
   .string()
   .trim()
   .toLowerCase()
-  .max(254)
+  .max(254, "이메일은 254자 이내로 입력해 주세요.")
   .pipe(z.email("올바른 이메일 주소를 입력해주세요."));
 
 const password = z
@@ -63,8 +63,16 @@ export const authResponseSchema = z.object({
   }),
 });
 
+export const signupFormSchema = signupSchema
+  .extend({
+    passwordConfirm: password.min(1, "비밀번호를 한 번 더 입력해 주세요."),
+  })
+  .refine((data) => data.password === data.passwordConfirm, {
+    path: ["passwordConfirm"],
+    message: "비밀번호가 일치하지 않아요.",
+  });
+
 export type SignupInput = z.infer<typeof signupSchema>;
-
 export type LoginInput = z.infer<typeof loginSchema>;
-
 export type AuthUser = z.infer<typeof authResponseSchema>["user"];
+export type SignupField = keyof z.infer<typeof signupFormSchema>;
