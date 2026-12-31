@@ -5,7 +5,7 @@ export const authQueryKey = ["auth", "me"] as const;
 
 const privateRoot = ["private"] as const;
 
-export function useQueryey(userId: string) {
+export function userQueryKey(userId: string) {
   return [...privateRoot, userId] as const;
 }
 
