@@ -14,7 +14,8 @@ import { login } from "../models/auth.api";
 
 import { loginSchema, type LoginInput } from "../models/auth.schema";
 
-import { authQueryKey, useAuthController } from "./useAuthController";
+import { useAuthController } from "./useAuthController";
+import { applySession } from "../models/auth.cache";
 
 import { useAuthCooldown } from "./useAuthCooldown";
 
@@ -44,14 +45,7 @@ export function useLoginController() {
 
     gcTime: 0,
 
-    onSuccess: async (user) => {
-      await client.cancelQueries({
-        queryKey: authQueryKey,
-        exact: true,
-      });
-
-      client.setQueryData(authQueryKey, user);
-    },
+    onSuccess: (user) => applySession(client, user),
   });
 
   const redirect = auth.isSuccess && !!auth.data && !auth.isFetching;
