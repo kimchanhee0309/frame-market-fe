@@ -46,7 +46,7 @@ export default function SignupView() {
   } = useSignupController();
 
   return (
-    <main className="mx-auto flex min-h-dvh max-x-md flex-col justify-center px-5 py-12">
+    <main className="mx-auto flex min-h-dvh max-w-md flex-col justify-center px-5 py-12">
       <Link
         href="/frames"
         className="mb-6 self-center text-xl font-bold tracking-tight"
@@ -54,7 +54,7 @@ export default function SignupView() {
         Frame Market
       </Link>
 
-      <section className="founded-2xl border border-gray-200 bg-white p-6 shadow-sm sm:p-8">
+      <section className="rounded-2xl border border-gray-200 bg-white p-6 shadow-sm sm:p-8">
         {joinedName !== null ? (
           <div role="status" className="text-center">
             <h1 className="text-2xl font-bold">가입이 완료됐어요!</h1>
@@ -64,10 +64,10 @@ export default function SignupView() {
             </p>
 
             <Link
-              href="/frames"
+              href="/login"
               className="mt-6 block rounded-xl bg-gray-900 py-3 font-medium text-white"
             >
-              프레임 둘러보기
+              로그인하기
             </Link>
           </div>
         ) : (

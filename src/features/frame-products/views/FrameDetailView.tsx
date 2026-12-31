@@ -5,6 +5,8 @@ import Link from "next/link";
 
 import { useFrameDetailController } from "../controllers/useFrameDetailController";
 
+import AuthStatus from "@/features/auth/views/AuthStatus";
+
 interface FrameDetailViewProps {
   frameId: string;
 }
@@ -22,17 +24,18 @@ export default function FrameDetailView({ frameId }: FrameDetailViewProps) {
   return (
     <div className="min-h-screen">
       <header className="border-b border-gray-200 bg-white">
-        <nav className="mx-auto flex max-w-6xl items-center justify-between px-6 py-5">
+        <nav className="mx-auto flex max-w-6xl flex-wrap items-center justify-between gap-3 px-6 py-5">
           <Link href="/frames" className="text-xl font-bold tracking-tight">
             Frame Market
           </Link>
 
-          <Link
-            href="/"
-            className="text-sm font-medium text-gray-600 hover:text-gray-900"
-          >
-            사진 편집기
-          </Link>
+          <div className="flex items-center gap-4 text-sm text-gray-600">
+            <Link href="/" className="hover:text-gray-900">
+              사진 편집기
+            </Link>
+
+            <AuthStatus />
+          </div>
         </nav>
       </header>
 
