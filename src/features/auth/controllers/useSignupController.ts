@@ -1,11 +1,12 @@
 "use client";
 
 import { useMutation } from "@tanstack/react-query";
-import { useEffect, useRef, useState, type SubmitEvent } from "react";
+import { useRef, useState, type SubmitEvent } from "react";
 import { z } from "zod";
 import { ApiError } from "@/lib/api-client";
 import { signup } from "../models/auth.api";
 import { signupFormSchema, type SignupField } from "../models/auth.schema";
+import { useAuthCooldown } from "./useAuthCooldown";
 
 type FieldErrors = Partial<Record<SignupField, string[]>>;
 
@@ -13,10 +14,10 @@ export function useSignupController() {
   const [errors, setErrors] = useState<FieldErrors>({});
   const [message, setMessage] = useState("");
   const [joinedName, setJoinedName] = useState<string | null>(null);
-  const [seconds, setSeconds] = useState(0);
+
+  const { seconds, waiting, startCooldown } = useAuthCooldown();
+
   const locked = useRef(false);
-  const retryAt = useRef(0);
-  const waiting = seconds > 0;
 
   const { mutateAsync, isPending, reset } = useMutation({
     mutationFn: signup,
@@ -24,18 +25,6 @@ export function useSignupController() {
     networkMode: "always",
     gcTime: 0,
   });
-
-  useEffect(() => {
-    if (!waiting) return;
-
-    const timer = window.setInterval(() => {
-      const left = Math.ceil((retryAt.current - Date.now()) / 1000);
-
-      setSeconds(Math.max(0, left));
-    }, 500);
-
-    return () => window.clearInterval(timer);
-  }, [waiting]);
 
   function clearError(name: SignupField) {
     setErrors((prev) => ({
@@ -118,14 +107,7 @@ export function useSignupController() {
         return;
       }
 
-      if (
-        (error.status === 429 || error.status === 503) &&
-        error.retryAfterSeconds
-      ) {
-        retryAt.current = Date.now() + error.retryAfterSeconds * 1000;
-
-        setSeconds(error.retryAfterSeconds);
-      }
+      startCooldown(error);
 
       setMessage(error.message);
     } finally {
