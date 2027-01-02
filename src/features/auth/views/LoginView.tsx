@@ -43,7 +43,7 @@ export default function LoginView() {
 
         {auth.isError ? (
           <div role="alert">
-            <p>로그인 상태를 확인하지 못했용.</p>
+            <p>로그인 상태를 확인하지 못했어요.</p>
 
             <button
               type="button"
