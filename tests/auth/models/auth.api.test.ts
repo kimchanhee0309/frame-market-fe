@@ -7,7 +7,7 @@ import {
   signup,
 } from "@/features/auth/models/auth.api";
 
-import type { AuthUser } from "@/features/auth/models/auth.schema";
+import { createAuthUser } from "../../fixtures/auth.fixture";
 
 import { ApiError, requestJson } from "@/lib/api-client";
 
@@ -18,12 +18,7 @@ jest.mock("@/lib/api-client", () => ({
 
 const requestMock = jest.mocked(requestJson);
 
-const user: AuthUser = {
-  id: "aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa",
-  email: "chanhee@example.com",
-  displayName: "김찬희",
-  createdAt: "2026-01-01T00:00:00.000Z",
-};
+const user = createAuthUser();
 
 const signupInput = {
   email: "  ChanHee@Example.COM  ",

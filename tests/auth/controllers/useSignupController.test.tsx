@@ -19,6 +19,7 @@ import { ApiError } from "@/lib/api-client";
 
 import { createTestQueryClient } from "../../helpers/createTestQueryClient";
 import { createQueryWrapper } from "../../helpers/createQueryWrapper";
+import { createAuthUser } from "../../fixtures/auth.fixture";
 
 jest.mock("@/features/auth/models/auth.api", () => ({
   signup: jest.fn(),
@@ -26,12 +27,9 @@ jest.mock("@/features/auth/models/auth.api", () => ({
 
 const signupMock = jest.mocked(signup);
 
-const user: AuthUser = {
-  id: "aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa",
-  email: "chanhee@example.com",
+const user = createAuthUser({
   displayName: "가입 완료 사용자",
-  createdAt: "2026-01-01T00:00:00.000Z",
-};
+});
 
 const password = "a".repeat(15);
 

@@ -24,6 +24,8 @@ import LoginView from "@/features/auth/views/LoginView";
 
 import { ApiError } from "@/lib/api-client";
 
+import { createAuthUser } from "../../fixtures/auth.fixture";
+
 const mockRouter = {
   replace: jest.fn(),
 };
@@ -41,12 +43,7 @@ const meMock = jest.mocked(fetchMe);
 
 const loginMock = jest.mocked(login);
 
-const account: AuthUser = {
-  id: "aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa",
-  email: "chanhee@example.com",
-  displayName: "김찬희",
-  createdAt: "2026-01-01T00:00:00.000Z",
-};
+const account = createAuthUser();
 
 const password = "a".repeat(15);
 

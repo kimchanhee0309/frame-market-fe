@@ -13,6 +13,8 @@ import type { AuthUser } from "@/features/auth/models/auth.schema";
 
 import AuthStatus from "@/features/auth/views/AuthStatus";
 
+import { createAuthUser, createAuthUserB } from "../../fixtures/auth.fixture";
+
 jest.mock("@/features/auth/models/auth.api", () => ({
   fetchMe: jest.fn(),
   logout: jest.fn(),
@@ -22,12 +24,7 @@ const meMock = jest.mocked(fetchMe);
 
 const logoutMock = jest.mocked(logout);
 
-const account: AuthUser = {
-  id: "aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa",
-  email: "chanhee@example.com",
-  displayName: "김찬희",
-  createdAt: "2026-01-01T00:00:00.000Z",
-};
+const account = createAuthUser();
 
 let client: QueryClient;
 
@@ -320,12 +317,7 @@ describe("AuthStatus", () => {
   test("탭으로 돌아왔을 때 계정이 바뀌었다면 새 표시명으로 교체한다", async () => {
     await setupMember();
 
-    meMock.mockResolvedValueOnce({
-      ...account,
-      id: "bbbbbbbb-bbbb-4bbb-8bbb-bbbbbbbbbbbb",
-      email: "b@example.com",
-      displayName: "사용자 B",
-    });
+    meMock.mockResolvedValueOnce(createAuthUserB());
 
     returnToTab();
 

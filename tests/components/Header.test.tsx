@@ -22,6 +22,8 @@ import { fetchMe, logout } from "@/features/auth/models/auth.api";
 
 import type { AuthUser } from "@/features/auth/models/auth.schema";
 
+import { createAuthUser } from "../fixtures/auth.fixture";
+
 jest.mock("next/navigation", () => ({
   usePathname: jest.fn(),
 }));
@@ -37,12 +39,7 @@ const meMock = jest.mocked(fetchMe);
 
 const logoutMock = jest.mocked(logout);
 
-const account: AuthUser = {
-  id: "aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa",
-  email: "chanhee@example.com",
-  displayName: "김찬희",
-  createdAt: "2026-01-01T00:00:00.000Z",
-};
+const account = createAuthUser();
 
 let client: QueryClient;
 

@@ -10,19 +10,10 @@ import {
 
 import type { AuthUser } from "@/features/auth/models/auth.schema";
 
-const userA: AuthUser = {
-  id: "aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa",
-  email: "a@example.com",
-  displayName: "사용자 A",
-  createdAt: "2026-01-01T00:00:00.000Z",
-};
+import { createAuthUserA, createAuthUserB } from "../../fixtures/auth.fixture";
 
-const userB: AuthUser = {
-  ...userA,
-  id: "bbbbbbbb-bbbb-4bbb-8bbb-bbbbbbbbbbbb",
-  email: "b@example.com",
-  displayName: "사용자 B",
-};
+const userA = createAuthUserA();
+const userB = createAuthUserB();
 
 const ordersA = [...userQueryKey(userA.id), "orders"] as const;
 

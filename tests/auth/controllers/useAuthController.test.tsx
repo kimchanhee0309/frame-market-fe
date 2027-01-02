@@ -17,25 +17,17 @@ import type { AuthUser } from "@/features/auth/models/auth.schema";
 import { createTestQueryClient } from "../../helpers/createTestQueryClient";
 import { createQueryWrapper } from "../../helpers/createQueryWrapper";
 
+import { createAuthUserA, createAuthUserB } from "../../fixtures/auth.fixture";
+
 jest.mock("@/features/auth/models/auth.api", () => ({
   fetchMe: jest.fn(),
 }));
 
 const fetchMeMock = jest.mocked(fetchMe);
 
-const userA: AuthUser = {
-  id: "aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa",
-  email: "a@example.com",
-  displayName: "사용자 A",
-  createdAt: "2026-01-01T00:00:00.000Z",
-};
+const userA = createAuthUserA();
 
-const userB: AuthUser = {
-  ...userA,
-  id: "bbbbbbbb-bbbb-4bbb-8bbb-bbbbbbbbbbbb",
-  email: "b@example.com",
-  displayName: "사용자 B",
-};
+const userB = createAuthUserB();
 
 const ordersA = [...userQueryKey(userA.id), "orders"] as const;
 
