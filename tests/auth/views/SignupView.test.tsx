@@ -1,4 +1,7 @@
-import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
+import type { QueryClient } from "@tanstack/react-query";
+
+import { createTestQueryClient } from "../../helpers/createTestQueryClient";
+import { createQueryWrapper } from "../../helpers/createQueryWrapper";
 
 import { act, cleanup, render, screen } from "@testing-library/react";
 
@@ -32,13 +35,7 @@ let client: QueryClient;
 beforeEach(() => {
   signupMock.mockReset().mockResolvedValue(account);
 
-  client = new QueryClient({
-    defaultOptions: {
-      mutations: {
-        retry: false,
-      },
-    },
-  });
+  client = createTestQueryClient();
 });
 
 afterEach(() => {
@@ -52,11 +49,9 @@ afterEach(() => {
 function setup() {
   const user = userEvent.setup();
 
-  render(
-    <QueryClientProvider client={client}>
-      <SignupView />
-    </QueryClientProvider>,
-  );
+  render(<SignupView />, {
+    wrapper: createQueryWrapper(client),
+  });
 
   const email = screen.getByRole("textbox", {
     name: /^이메일/,

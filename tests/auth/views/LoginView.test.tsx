@@ -1,4 +1,7 @@
-import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
+import type { QueryClient } from "@tanstack/react-query";
+
+import { createTestQueryClient } from "../../helpers/createTestQueryClient";
+import { createQueryWrapper } from "../../helpers/createQueryWrapper";
 
 import {
   act,
@@ -56,17 +59,7 @@ beforeEach(() => {
 
   loginMock.mockReset().mockResolvedValue(account);
 
-  client = new QueryClient({
-    defaultOptions: {
-      queries: {
-        retry: false,
-        gcTime: Infinity,
-      },
-      mutations: {
-        retry: false,
-      },
-    },
-  });
+  client = createTestQueryClient();
 });
 
 afterEach(() => {
@@ -80,11 +73,9 @@ afterEach(() => {
 function setup() {
   const user = userEvent.setup();
 
-  render(
-    <QueryClientProvider client={client}>
-      <LoginView />
-    </QueryClientProvider>,
-  );
+  render(<LoginView />, {
+    wrapper: createQueryWrapper(client),
+  });
 
   return user;
 }

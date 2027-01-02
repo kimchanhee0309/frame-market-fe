@@ -1,4 +1,7 @@
-import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
+import type { QueryClient } from "@tanstack/react-query";
+
+import { createTestQueryClient } from "../helpers/createTestQueryClient";
+import { createQueryWrapper } from "../helpers/createQueryWrapper";
 
 import {
   act,
@@ -50,16 +53,9 @@ beforeEach(() => {
 
   logoutMock.mockReset().mockResolvedValue(undefined);
 
-  client = new QueryClient({
-    defaultOptions: {
-      queries: {
-        retry: false,
-        gcTime: Infinity,
-        staleTime: 30_000,
-      },
-      mutations: {
-        retry: false,
-      },
+  client = createTestQueryClient({
+    queries: {
+      staleTime: 30_000,
     },
   });
 });
@@ -74,9 +70,7 @@ function setup(path = "/") {
   pathMock.mockReturnValue(path);
 
   const { rerender } = render(<Header />, {
-    wrapper: ({ children }) => (
-      <QueryClientProvider client={client}>{children}</QueryClientProvider>
-    ),
+    wrapper: createQueryWrapper(client),
   });
 
   return function setPath(nextPath: string) {
