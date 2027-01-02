@@ -1,5 +1,8 @@
 import type { Metadata } from "next";
+
 import type { ReactNode } from "react";
+
+import Header from "@/components/Header";
 
 import Providers from "./providers";
 
@@ -13,8 +16,12 @@ export const metadata: Metadata = {
 export default function RootLayout({ children }: { children: ReactNode }) {
   return (
     <html lang="ko">
-      <body>
-        <Providers>{children}</Providers>
+      <body className="min-h-dvh">
+        <Providers>
+          <Header />
+
+          {children}
+        </Providers>
       </body>
     </html>
   );

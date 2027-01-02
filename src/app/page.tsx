@@ -3,12 +3,6 @@ import FrameEditor from "@/features/frame-editor/views/FrameEditor";
 export default function HomePage() {
   return (
     <div className="min-h-screen">
-      <header className="border-b border-gray-200 bg-white">
-        <div className="mx-auto max-w-6xl px-6 py-5">
-          <span className="text-xl font-bold tracking-tight">Frame Market</span>
-        </div>
-      </header>
-
       <main className="mx-auto max-w-6xl px-6 py-12">
         <h1 className="text-3xl font-bold tracking-tight sm:text-4xl">
           내 사진으로 완성하는 네 컷
