@@ -1,4 +1,5 @@
-import { isCancelledError, QueryClient } from "@tanstack/react-query";
+import { isCancelledError, type QueryClient } from "@tanstack/react-query";
+import { createTestQueryClient } from "../../helpers/createTestQueryClient";
 
 import {
   applySession,
@@ -41,14 +42,7 @@ const frames = [
 let client: QueryClient;
 
 beforeEach(() => {
-  client = new QueryClient({
-    defaultOptions: {
-      queries: {
-        retry: false,
-        gcTime: Infinity,
-      },
-    },
-  });
+  client = createTestQueryClient();
 });
 
 afterEach(() => {
