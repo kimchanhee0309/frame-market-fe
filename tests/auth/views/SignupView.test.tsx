@@ -1,4 +1,7 @@
-import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
+import type { QueryClient } from "@tanstack/react-query";
+
+import { createTestQueryClient } from "../../helpers/createTestQueryClient";
+import { createQueryWrapper } from "../../helpers/createQueryWrapper";
 
 import { act, cleanup, render, screen } from "@testing-library/react";
 
@@ -12,6 +15,8 @@ import SignupView from "@/features/auth/views/SignupView";
 
 import { ApiError } from "@/lib/api-client";
 
+import { createAuthUser } from "../../fixtures/auth.fixture";
+
 jest.mock("@/features/auth/models/auth.api", () => ({
   signup: jest.fn(),
 }));
@@ -20,25 +25,16 @@ const signupMock = jest.mocked(signup);
 
 const password = "a".repeat(15);
 
-const account: AuthUser = {
-  id: "aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa",
-  email: "chanhee@example.com",
+const account = createAuthUser({
   displayName: "찬희",
-  createdAt: "2026-01-01T00:00:00.000Z",
-};
+});
 
 let client: QueryClient;
 
 beforeEach(() => {
   signupMock.mockReset().mockResolvedValue(account);
 
-  client = new QueryClient({
-    defaultOptions: {
-      mutations: {
-        retry: false,
-      },
-    },
-  });
+  client = createTestQueryClient();
 });
 
 afterEach(() => {
@@ -52,11 +48,9 @@ afterEach(() => {
 function setup() {
   const user = userEvent.setup();
 
-  render(
-    <QueryClientProvider client={client}>
-      <SignupView />
-    </QueryClientProvider>,
-  );
+  render(<SignupView />, {
+    wrapper: createQueryWrapper(client),
+  });
 
   const email = screen.getByRole("textbox", {
     name: /^이메일/,

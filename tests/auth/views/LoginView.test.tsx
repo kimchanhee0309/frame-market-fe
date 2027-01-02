@@ -1,4 +1,7 @@
-import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
+import type { QueryClient } from "@tanstack/react-query";
+
+import { createTestQueryClient } from "../../helpers/createTestQueryClient";
+import { createQueryWrapper } from "../../helpers/createQueryWrapper";
 
 import {
   act,
@@ -21,6 +24,8 @@ import LoginView from "@/features/auth/views/LoginView";
 
 import { ApiError } from "@/lib/api-client";
 
+import { createAuthUser } from "../../fixtures/auth.fixture";
+
 const mockRouter = {
   replace: jest.fn(),
 };
@@ -38,12 +43,7 @@ const meMock = jest.mocked(fetchMe);
 
 const loginMock = jest.mocked(login);
 
-const account: AuthUser = {
-  id: "aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa",
-  email: "chanhee@example.com",
-  displayName: "김찬희",
-  createdAt: "2026-01-01T00:00:00.000Z",
-};
+const account = createAuthUser();
 
 const password = "a".repeat(15);
 
@@ -56,17 +56,7 @@ beforeEach(() => {
 
   loginMock.mockReset().mockResolvedValue(account);
 
-  client = new QueryClient({
-    defaultOptions: {
-      queries: {
-        retry: false,
-        gcTime: Infinity,
-      },
-      mutations: {
-        retry: false,
-      },
-    },
-  });
+  client = createTestQueryClient();
 });
 
 afterEach(() => {
@@ -80,11 +70,9 @@ afterEach(() => {
 function setup() {
   const user = userEvent.setup();
 
-  render(
-    <QueryClientProvider client={client}>
-      <LoginView />
-    </QueryClientProvider>,
-  );
+  render(<LoginView />, {
+    wrapper: createQueryWrapper(client),
+  });
 
   return user;
 }

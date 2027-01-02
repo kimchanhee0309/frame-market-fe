@@ -7,6 +7,8 @@ import {
   signupSchema,
 } from "@/features/auth/models/auth.schema";
 
+import { createAuthUser } from "../../fixtures/auth.fixture";
+
 const login = {
   email: "chanhee@example.com",
   password: "a".repeat(24),
@@ -293,12 +295,10 @@ describe("회원가입 폼과 API 입력", () => {
 });
 
 describe("인증 API 응답", () => {
-  const user = {
-    id: "aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa",
+  const user = createAuthUser({
     email: signup.email,
     displayName: signup.displayName,
-    createdAt: "2026-01-01T00:00:00.000Z",
-  };
+  });
 
   test("정상 사용자 정보를 파싱한다", () => {
     expect(authResponseSchema.parse({ user })).toEqual({ user });

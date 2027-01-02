@@ -1,4 +1,4 @@
-import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
+import type { QueryClient } from "@tanstack/react-query";
 
 import {
   act,
@@ -9,8 +9,6 @@ import {
   waitFor,
 } from "@testing-library/react";
 
-import type { PropsWithChildren } from "react";
-
 import { useLoginController } from "@/features/auth/controllers/useLoginController";
 
 import { fetchMe, login } from "@/features/auth/models/auth.api";
@@ -20,6 +18,10 @@ import { authQueryKey, userQueryKey } from "@/features/auth/models/auth.cache";
 import type { AuthUser, LoginInput } from "@/features/auth/models/auth.schema";
 
 import { ApiError } from "@/lib/api-client";
+
+import { createTestQueryClient } from "../../helpers/createTestQueryClient";
+import { createQueryWrapper } from "../../helpers/createQueryWrapper";
+import { createAuthUser } from "../../fixtures/auth.fixture";
 
 const mockRouter = {
   replace: jest.fn(),
@@ -38,12 +40,7 @@ const meMock = jest.mocked(fetchMe);
 
 const loginMock = jest.mocked(login);
 
-const user: AuthUser = {
-  id: "aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa",
-  email: "chanhee@example.com",
-  displayName: "김찬희",
-  createdAt: "2026-01-01T00:00:00.000Z",
-};
+const user = createAuthUser();
 
 let client: QueryClient;
 
@@ -56,16 +53,10 @@ beforeEach(() => {
     .mockReset()
     .mockRejectedValue(new Error("예상하지 않은 로그인 요청"));
 
-  client = new QueryClient({
-    defaultOptions: {
-      queries: {
-        gcTime: Infinity,
-        retry: false,
-      },
-      mutations: {
-        retry: 1,
-        retryDelay: 0,
-      },
+  client = createTestQueryClient({
+    mutations: {
+      retry: 1,
+      retryDelay: 0,
     },
   });
 });
@@ -78,13 +69,9 @@ afterEach(() => {
   jest.useRealTimers();
 });
 
-function Wrapper({ children }: PropsWithChildren) {
-  return <QueryClientProvider client={client}>{children}</QueryClientProvider>;
-}
-
 function setup() {
   const { result } = renderHook(useLoginController, {
-    wrapper: Wrapper,
+    wrapper: createQueryWrapper(client),
   });
 
   let submitted: Promise<void>;
