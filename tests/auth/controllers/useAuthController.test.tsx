@@ -1,13 +1,10 @@
 import {
   focusManager,
   onlineManager,
-  QueryClient,
-  QueryClientProvider,
+  type QueryClient,
 } from "@tanstack/react-query";
 
 import { act, cleanup, renderHook, waitFor } from "@testing-library/react";
-
-import type { PropsWithChildren } from "react";
 
 import { useAuthController } from "@/features/auth/controllers/useAuthController";
 
@@ -16,6 +13,9 @@ import { fetchMe } from "@/features/auth/models/auth.api";
 import { authQueryKey, userQueryKey } from "@/features/auth/models/auth.cache";
 
 import type { AuthUser } from "@/features/auth/models/auth.schema";
+
+import { createTestQueryClient } from "../../helpers/createTestQueryClient";
+import { createQueryWrapper } from "../../helpers/createQueryWrapper";
 
 jest.mock("@/features/auth/models/auth.api", () => ({
   fetchMe: jest.fn(),
@@ -61,14 +61,11 @@ beforeEach(() => {
 
   fetchMeMock.mockRejectedValue(new Error("예상하지 않은 내 정보 조회"));
 
-  client = new QueryClient({
-    defaultOptions: {
-      queries: {
-        gcTime: Infinity,
-        staleTime: 30_000,
-        retry: 1,
-        retryDelay: 0,
-      },
+  client = createTestQueryClient({
+    queries: {
+      staleTime: 30_000,
+      retry: 1,
+      retryDelay: 0,
     },
   });
 });
@@ -83,13 +80,9 @@ afterEach(() => {
   onlineManager.setOnline(wasOnline);
 });
 
-function Wrapper({ children }: PropsWithChildren) {
-  return <QueryClientProvider client={client}>{children}</QueryClientProvider>;
-}
-
 function renderAuth() {
   return renderHook(useAuthController, {
-    wrapper: Wrapper,
+    wrapper: createQueryWrapper(client),
   });
 }
 

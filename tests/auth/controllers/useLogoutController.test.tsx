@@ -1,13 +1,10 @@
 import {
   onlineManager,
-  QueryClient,
-  QueryClientProvider,
+  type QueryClient,
   useMutation,
 } from "@tanstack/react-query";
 
 import { act, cleanup, renderHook, waitFor } from "@testing-library/react";
-
-import type { PropsWithChildren } from "react";
 
 import { useAuthController } from "@/features/auth/controllers/useAuthController";
 
@@ -18,6 +15,9 @@ import { fetchMe, logout } from "@/features/auth/models/auth.api";
 import { authQueryKey, userQueryKey } from "@/features/auth/models/auth.cache";
 
 import type { AuthUser } from "@/features/auth/models/auth.schema";
+
+import { createTestQueryClient } from "../../helpers/createTestQueryClient";
+import { createQueryWrapper } from "../../helpers/createQueryWrapper";
 
 jest.mock("@/features/auth/models/auth.api", () => ({
   fetchMe: jest.fn(),
@@ -50,17 +50,11 @@ beforeEach(() => {
 
   logoutMock.mockReset().mockResolvedValue(undefined);
 
-  client = new QueryClient({
-    defaultOptions: {
-      queries: {
-        retry: false,
-        gcTime: Infinity,
-      },
-      mutations: {
-        retry: 1,
-        retryDelay: 0,
-        gcTime: Infinity,
-      },
+  client = createTestQueryClient({
+    mutations: {
+      retry: 1,
+      retryDelay: 0,
+      gcTime: Infinity,
     },
   });
 
@@ -79,13 +73,9 @@ afterEach(() => {
   onlineManager.setOnline(wasOnline);
 });
 
-function Wrapper({ children }: PropsWithChildren) {
-  return <QueryClientProvider client={client}>{children}</QueryClientProvider>;
-}
-
 function setup() {
   const { result } = renderHook(useLogoutController, {
-    wrapper: Wrapper,
+    wrapper: createQueryWrapper(client),
   });
 
   function start() {
@@ -99,7 +89,7 @@ function setup() {
 
 async function observeSession() {
   const { result } = renderHook(useAuthController, {
-    wrapper: Wrapper,
+    wrapper: createQueryWrapper(client),
   });
 
   await waitFor(() => {
@@ -197,7 +187,7 @@ describe("useLogoutController", () => {
           mutationKey: ["auth", "logout", "other"],
           mutationFn: () => pending.promise,
         }),
-      { wrapper: Wrapper },
+      { wrapper: createQueryWrapper(client) },
     );
 
     act(() => other.result.current.mutate());
@@ -231,7 +221,7 @@ describe("useLogoutController", () => {
     meMock.mockReturnValueOnce(pending.promise);
 
     const auth = renderHook(useAuthController, {
-      wrapper: Wrapper,
+      wrapper: createQueryWrapper(client),
     });
 
     const { start } = setup();
